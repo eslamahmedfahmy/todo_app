@@ -42,47 +42,54 @@ class AppCubit extends Cubit<AppStates>{
 
   late Database database;
 
+  /// False until the database has finished opening, so a fast tap on the
+  /// floating button cannot hit an uninitialised handle.
+  bool isDatabaseReady = false;
+
   void createDataBase() {
     openDatabase(
       'todo.db',
       version: 1,
       onCreate: (database, version) {
-        print('Database is created');
+        debugPrint('Database is created');
         database.execute(
             'CREATE TABLE tasks (id INTEGER PRIMARY KEY,title TEXt,date TEXT,time TEXT, status TEXT)')
             .then((value) {
-          print('table is created');
+          debugPrint('table is created');
         }).catchError((er) {
-          print('Error when Creating Table ${er.toString()}');
+          debugPrint('Error when Creating Table ${er.toString()}');
         });
       },
       onOpen: (database) {
         getDataFromDatabase(database);
-        print('Database is opened');
+        debugPrint('Database is opened');
       },
     ).then((value) {
-      database=value;
+      database = value;
+      isDatabaseReady = true;
       emit(AppCreateDatabaseState());
     });
   }
 
-  Future insertToDataBase({
+  Future<void> insertToDataBase({
     required String title,
     required String time,
     required String date,
-  }) async
-  {
+  }) async {
+    if (!isDatabaseReady) return;
+    // Bound values, not string interpolation: a title with a quote in it used
+    // to break the INSERT (and any title could rewrite the statement).
     await database.transaction((txn) async {
-      txn.rawInsert(
-        'INSERT INTO tasks (title, date, time, status) VALUES("$title","$date","$time","new")',
-      ).then((value) {
-        print('$value insert successfully');
-        emit(AppInsertDatabaseState());
-        getDataFromDatabase(database);
+      await txn.insert('tasks', {
+        'title': title,
+        'date': date,
+        'time': time,
+        'status': 'new',
       });
     });
+    emit(AppInsertDatabaseState());
+    getDataFromDatabase(database);
   }
-
 
   void getDataFromDatabase(database){
     newTasks=[];
@@ -102,7 +109,7 @@ class AppCubit extends Cubit<AppStates>{
       });
       emit(AppGetDatabaseState());
     }).catchError((er) {
-      print('Error in Get From Database ${er.toString()}');
+      debugPrint('Error in Get From Database ${er.toString()}');
     });
   }
 
