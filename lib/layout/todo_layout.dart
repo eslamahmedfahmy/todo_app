@@ -43,14 +43,17 @@ class HomeLayout extends StatelessWidget {
                 fallback:(context)=> Center(child: CircularProgressIndicator()),
               ),
               floatingActionButton: FloatingActionButton(
-                onPressed: () {
+                onPressed: () async {
                   if (cubit.isBottomShow) {
                     if(formKey.currentState!.validate()){
-                      cubit.insertToDataBase(
+                      await cubit.insertToDataBase(
                         title: titleController.text,
                         date: dateController.text,
                         time: timeController.text,
                       );
+                      titleController.clear();
+                      dateController.clear();
+                      timeController.clear();
                     }
                   }
                   else {
