@@ -1,7 +1,7 @@
 // ignore_for_file: use_key_in_widget_constructors, prefer_const_literals_to_create_immutables, prefer_const_constructors, avoid_print, argument_type_not_assignable_to_error_handler, invalid_return_type_for_catch_error, must_be_immutable
 
 import 'package:conditional_builder_null_safety/conditional_builder_null_safety.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:todo_app/shared/components/components.dart';
@@ -94,14 +94,13 @@ class HomeLayout extends StatelessWidget {
                               },
                               labelText: 'Task Time',
                               prefix: Icons.timer_outlined,
-                              onTap: (){
-                                showTimePicker(
+                              onTap: () async {
+                                final picked = await showTimePicker(
                                   context: context,
-                                  initialTime: TimeOfDay.now() ,
-                                ).then((value){
-                                  timeController.text=value!.format(context).toString();
-                                },);
-
+                                  initialTime: TimeOfDay.now(),
+                                );
+                                if (picked == null || !context.mounted) return;
+                                timeController.text = picked.format(context);
                               },
                               readOnly: true,
                             ),
@@ -119,15 +118,15 @@ class HomeLayout extends StatelessWidget {
                               },
                               labelText: 'Task Date',
                               prefix: Icons.calendar_today,
-                              onTap: (){
-                                showDatePicker(
+                              onTap: () async {
+                                final picked = await showDatePicker(
                                   context: context,
                                   initialDate: DateTime.now(),
                                   firstDate: DateTime.now(),
-                                  lastDate:DateTime(DateTime.now().year+2) ,
-                                ).then((value){
-                                  dateController.text=DateFormat.yMMMd().format(value!);
-                                });
+                                  lastDate: DateTime(DateTime.now().year + 2),
+                                );
+                                if (picked == null) return;
+                                dateController.text = DateFormat.yMMMd().format(picked);
                               },
                               readOnly: true,
                             ),

@@ -1,7 +1,7 @@
 // ignore_for_file: prefer_const_constructors
 
 import 'package:conditional_builder_null_safety/conditional_builder_null_safety.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:todo_app/shared/cubit/cubit.dart';
 
 Widget defaultButton({
@@ -189,7 +189,7 @@ Widget tasksBuilder({
   fallback:(context)=> Center(
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
-      children: [
+      children: const [
         Icon(Icons.menu,
           color: Colors.grey,
           size: 100.0,
