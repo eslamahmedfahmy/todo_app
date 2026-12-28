@@ -68,7 +68,7 @@ Widget defaultFromField({
   readOnly: readOnly,
 );
 
-Widget buildTaskIcon(context, Map model)=>Dismissible(
+Widget buildTaskIcon(BuildContext context, Map model)=>Dismissible(
   key: Key(model['id'].toString()),
   onDismissed:(direction){
     AppCubit.get(context).deleteData(id: model['id'],);

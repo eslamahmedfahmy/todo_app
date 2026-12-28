@@ -8,7 +8,7 @@ import 'package:todo_app/shared/cubit/states.dart';
 
 class AppCubit extends Cubit<AppStates>{
   AppCubit():super(AppInitialState());
-  static AppCubit get(context)=>BlocProvider.of(context);
+  static AppCubit get(BuildContext context)=>BlocProvider.of(context);
   List<Map> newTasks=[];
   List<Map> doneTasks=[];
   List<Map> archivedTasks=[];
@@ -91,13 +91,13 @@ class AppCubit extends Cubit<AppStates>{
     getDataFromDatabase(database);
   }
 
-  void getDataFromDatabase(database){
+  void getDataFromDatabase(Database database){
     newTasks=[];
     doneTasks=[];
     archivedTasks=[];
     emit(AppGetDatabaseLoadingState());
     database.rawQuery('SELECT * FROM tasks').then((value){
-      value.forEach((element) {
+      for (final element in value) {
         if(element['status']=='new'){
           newTasks.add(element);
         }else if(element['status']=='done'){
@@ -105,8 +105,7 @@ class AppCubit extends Cubit<AppStates>{
         }else{
           archivedTasks.add(element);
         }
-
-      });
+      }
       emit(AppGetDatabaseState());
     }).catchError((er) {
       debugPrint('Error in Get From Database ${er.toString()}');
